@@ -8,7 +8,7 @@ import boards from "./generated/boards.json" with { type: "json" };
 import { shippedBoardSnapshotStatus } from "./rankingContract.js";
 
 // Board input files for the Nov 18, 2026 snapshot. Counts were recomputed from the
-// published live bundle (scorer/out was not available) with the same min-3 rule.
+// published live bundle (scorer/results was not available) with the same min-3 rule.
 const PREVIEW_INPUTS = {
   "models_board.json": { sha256: "6aba93a7370e2c4e50f02600dd942e4791db93c039056a83867a71eca4a376ec", bytes: 103 },
   "people_board.json": { sha256: "4be7393a10a0747912308677d9f33b03798628d3ada7fc327a7d59abf0655a05", bytes: 54063 },

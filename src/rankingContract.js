@@ -117,7 +117,7 @@ export function buildBoardProvenance({ sourceDir, inputs, builtAt }) {
 
 /**
  * Committed src/generated/boards.json is still the min-10 scorer copy until
- * scorer/out (or the named preview dir) is snapshotted by build:live-data.
+ * scorer/results (or the named preview dir) is snapshotted by build:live-data.
  * Do not relabel that file as rubric 1.3.10.
  */
 export function shippedBoardSnapshotStatus(boards) {
@@ -143,9 +143,9 @@ export function shippedBoardSnapshotStatus(boards) {
     required_rubric: RANKING_RUBRIC,
     required_min_resolved: RANKING_MIN_RESOLVED,
     required_inputs: [
-      "scorer/out/people_board.json",
-      "scorer/out/pick_record.json",
-      "scorer/out/models_board.json",
+      "scorer/results/people_board.json",
+      "scorer/results/pick_record.json",
+      "scorer/results/models_board.json",
       "scorer/preview-2026-11-06-min3/people_board.json",
       "scorer/preview-2026-11-06-min3/pick_record.json",
       "scorer/preview-2026-11-06-min3/models_board.json",

@@ -75,7 +75,7 @@ const ACTUAL_FILES = [
   "data/actuals/fbs-2025-untyped-mac.jsonl",
   "data/actuals/fbs-2025-untyped-sec.jsonl",
 ];
-const SCORES_FILE = "scorer/out/scores.jsonl";
+const SCORES_FILE = "scorer/results/scores.jsonl";
 const SPEAKERS_REG = "speakers-v1.json";
 // Game catalogs (v1.1.0) carry kickoff_status verified|pending (schema-v1.md v1.3.2). Read for
 // kickoff status only (2026 and 2025 catalogs); a pending game's horizon_end placeholder never reaches the bundle.
@@ -497,8 +497,8 @@ export const GENERATED_AT = live.generated_at || null;
   // Rubric v1.3.10 boards from Scorer: exact-score people board, winner pick record, models board.
   // Kept in their own file so exact-score rankings, winner picks and models never mix.
   // This script only reads scorer board files and writes src/generated/boards.json.
-  // It does not write scorer/out. TROOTH_BOARD_DIR selects the input directory
-  // (default scorer/out; the unpublished min-3 preview is scorer/preview-2026-11-06-min3).
+  // It does not write scorer/results. TROOTH_BOARD_DIR selects the input directory
+  // (default scorer/results; the unpublished min-3 preview is scorer/preview-2026-11-06-min3).
   // There is no fallback: rubric must be 1.3.10 and min_resolved must be 3, or the build throws.
   // Join key is speaker_id (pagemap v1.2.0). Until Scorer emits it, fall back to name + org and warn.
   const regList = registry.speakers || [];
@@ -516,7 +516,7 @@ export const GENERATED_AT = live.generated_at || null;
     (id ? fallbackNames : unjoinedNames).add(`${row.speaker} (${row.org || "no org"})`);
     return { ...row, speaker_id: id, speaker_id_fallback: true };
   };
-  const boardDirRel = process.env.TROOTH_BOARD_DIR || "scorer/out";
+  const boardDirRel = process.env.TROOTH_BOARD_DIR || "scorer/results";
   const loadedBoards = loadScorerBoardFiles(join(ROOT, boardDirRel), boardDirRel);
   const boardsOut = {};
   for (const item of loadedBoards.files) {
