@@ -271,17 +271,17 @@ test("board loader records hashes and refuses min 10 without writing", () => {
     writeFileSync(join(stale, name), JSON.stringify({ rubric: "1.3.10", min_resolved: 10, [name.replace(".json", "")]: [] }));
   }
   const staleBefore = names.map((n) => statSync(join(stale, n)).mtimeMs);
-  assert.throws(() => loadScorerBoardFiles(stale, "scorer/out"), /min_resolved 10/);
+  assert.throws(() => loadScorerBoardFiles(stale, "scorer/results"), /min_resolved 10/);
   assert.deepEqual(names.map((n) => statSync(join(stale, n)).mtimeMs), staleBefore);
   const oldRubric = mkdtempSync(join(tmpdir(), "boards-old-"));
   for (const name of names) {
     writeFileSync(join(oldRubric, name), JSON.stringify({ rubric: "1.3.9", min_resolved: 10, [name.replace(".json", "")]: [] }));
   }
-  assert.throws(() => loadScorerBoardFiles(oldRubric, "scorer/out"), /1\.3\.9/);
+  assert.throws(() => loadScorerBoardFiles(oldRubric, "scorer/results"), /1\.3\.9/);
 
   const buildSrc = readFileSync(join(HERE, "../scripts/build-live-data.mjs"), "utf8");
   assert.match(buildSrc, /loadScorerBoardFiles/);
-  assert.doesNotMatch(buildSrc, /writeFileSync\([\s\S]{0,80}scorer\/out/);
+  assert.doesNotMatch(buildSrc, /writeFileSync\([\s\S]{0,80}scorer\/results/);
 });
 
 test("rendered home and models pages do not print a model rank", async () => {
