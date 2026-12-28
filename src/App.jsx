@@ -19,6 +19,14 @@ import {
   trackSpeakerClicked,
   trackForecastExpanded,
 } from "./analytics.js";
+import {
+  initGa4,
+  trackGa4PageView,
+  trackViewForecast,
+  trackViewSpeaker,
+  trackFilterApplied,
+  trackSiteSearch,
+} from "./ga4.js";
 
 const Profile = lazy(() => import("./components/Profile.jsx"));
 const PredictionDetail = lazy(() => import("./components/PredictionDetail.jsx"));
@@ -197,6 +205,7 @@ export default function App() {
           view: "claims",
           previous_value: prev.claimStatus,
         });
+        trackFilterApplied({ filter_type: "grade", filter_value: patch.claimStatus });
       }
       if (Object.prototype.hasOwnProperty.call(patch, "claimSpeaker") && patch.claimSpeaker !== prev.claimSpeaker) {
         trackFilterUsed({
@@ -205,6 +214,7 @@ export default function App() {
           view: "claims",
           previous_value: prev.claimSpeaker,
         });
+        trackFilterApplied({ filter_type: "speaker", filter_value: patch.claimSpeaker });
       }
       if (Object.prototype.hasOwnProperty.call(patch, "claimHorizon") && patch.claimHorizon !== prev.claimHorizon) {
         trackFilterUsed({
@@ -213,6 +223,7 @@ export default function App() {
           view: "claims",
           previous_value: prev.claimHorizon,
         });
+        trackFilterApplied({ filter_type: "horizon", filter_value: patch.claimHorizon });
       }
       if (next.view === "claims") {
         const full = claimsPathFromState(next);
@@ -235,6 +246,8 @@ export default function App() {
       hit_rate: meta.hit_rate,
       n_resolved: meta.n_resolved,
     });
+    const speaker = (data.speakers || []).find((s) => s.id === id);
+    trackViewSpeaker({ speaker_id: id, speaker_name: speaker?.name });
     navigate(pathFor("profile", id));
   };
   const openClaim = (id, meta = {}) => {
@@ -244,6 +257,13 @@ export default function App() {
       domain: meta.domain,
       status: meta.status,
       entry: meta.entry || "card",
+    });
+    const forecast = (data.forecasts || []).find((f) => f.id === id);
+    trackViewForecast({
+      forecast_id: id,
+      speaker_id: meta.speaker_id || forecast?.speaker_id,
+      domain: meta.domain || forecast?.domain,
+      category: meta.domain || forecast?.domain,
     });
     navigate(pathFor("prediction", id));
   };
@@ -263,6 +283,7 @@ export default function App() {
           view: prev.view === "claims" ? "claims" : "home",
           previous_value: prev.cat,
         });
+        trackFilterApplied({ filter_type: "domain", filter_value: cat });
       }
       if (prev.view === "claims") {
         const next = { ...prev, cat };
@@ -500,6 +521,40 @@ export default function App() {
   );
 
   useEffect(() => {
+    initGa4();
+  }, []);
+
+  useEffect(() => {
+    if (state.view === "prediction" && state.forecastId) {
+      const forecast = (data.forecasts || []).find((f) => f.id === state.forecastId);
+      trackViewForecast({
+        forecast_id: state.forecastId,
+        speaker_id: forecast?.speaker_id,
+        domain: forecast?.domain,
+        category: forecast?.domain,
+      });
+    }
+    if (state.view === "profile" && state.speakerId) {
+      const speaker = (data.speakers || []).find((s) => s.id === state.speakerId);
+      trackViewSpeaker({
+        speaker_id: state.speakerId,
+        speaker_name: speaker?.name,
+      });
+    }
+  }, [state.view, state.forecastId, state.speakerId, data]);
+
+  const gaSearchClaimCount = (vals.matchingClaims || []).length;
+  const gaSearchSuggestionCount = (vals.searchSuggestions || []).length;
+  useEffect(() => {
+    const q = (state.q || "").trim();
+    if (!q) return;
+    trackSiteSearch({
+      search_term: q,
+      result_count: Math.max(gaSearchClaimCount, gaSearchSuggestionCount),
+    });
+  }, [state.q, gaSearchClaimCount, gaSearchSuggestionCount]);
+
+  useEffect(() => {
     let title = "Trooth";
     if (vals.isNotFound) title = "Not found · Trooth";
     else if (vals.isClaims) title = "Claims · Trooth";
@@ -513,7 +568,12 @@ export default function App() {
       title = (claim.length > 48 ? claim.slice(0, 48) : claim) + " · Trooth";
     }
     document.title = title;
-  }, [vals.isHome, vals.isClaims, vals.isModels, vals.isMethod, vals.isChangelog, vals.isNotFound, vals.isProfile, vals.isPrediction, vals.claimSubject, vals.subjectLabel, vals.p, vals.d]);
+    trackGa4PageView({
+      page_path: window.location.pathname + window.location.search,
+      page_location: window.location.href,
+      page_title: title,
+    });
+  }, [vals.isHome, vals.isClaims, vals.isModels, vals.isMethod, vals.isChangelog, vals.isNotFound, vals.isProfile, vals.isPrediction, vals.claimSubject, vals.subjectLabel, vals.p, vals.d, state.view, state.speakerId, state.forecastId, state.q, state.cat, state.claimStatus, state.claimSpeaker, state.claimHorizon, state.board, state.niche]);
 
   return (
     <div style={css("min-height:100vh;background:var(--paper);font-family:Archivo,sans-serif;color:var(--ink);display:flex;flex-direction:column;")}>
