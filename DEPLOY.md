@@ -6,6 +6,17 @@ Use package.json scripts: install, test, build, preview.
 
 Vite SPA. netlify.toml SPA fallback covers extra routes.
 
+## Google Analytics 4
+
+GA4 stays off until `VITE_GA4_MEASUREMENT_ID` is set. Leave it unset locally and in tests: no gtag script is injected and every tracking helper is a no-op.
+
+1. In Netlify: Site configuration → Environment variables → add `VITE_GA4_MEASUREMENT_ID` with the GA4 measurement id (`G-XXXXXXXXXX`). Scope it to the contexts that should send hits (typically Production; Deploy Previews only if you want preview traffic).
+2. Redeploy so Vite can inline the value at build time. Changing the variable without a rebuild does nothing.
+3. Verify: open the deployed site, confirm `https://www.googletagmanager.com/gtag/js?id=G-…` loads, then in GA4 DebugView or Realtime check `page_view`, `view_forecast`, `view_speaker`, `filter_applied`, `site_search`, and `zero_result_search`.
+4. Optional local check: put `VITE_GA4_MEASUREMENT_ID=G-XXXXXXXXXX` in `.env` and run the dev server.
+
+Do not put emails or other PII in GA4 event parameters. Alert sign-up UI is not in the app yet; `trackAlertSignup` is exported from `src/ga4.js` for when that form is added.
+
 ## Production deploy and DNS are forbidden without user approval
 
 Do not deploy this branch to the production Netlify site.
